@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoeticAI | LSTM Poetry Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <main class="glass-container">
+        <header>
+            <h1>Poetic<span>AI</span></h1>
+            <p class="subtitle">Neural Poetry Generator powered by LSTM</p>
+        </header>
+
+        <section class="input-section">
+            <div class="input-group">
+                <label for="seed">Start with a thought...</label>
+                <input type="text" id="seed" placeholder="e.g. The moon is..." maxlength="50">
+            </div>
+            
+            <div class="controls">
+                <div class="slider-group">
+                    <label for="length">Poem Length: <span id="length-val">100</span> chars</label>
+                    <input type="range" id="length" min="50" max="500" value="100" step="10">
+                </div>
+                <button id="generate-btn">
+                    <span class="btn-text">Compose Poem</span>
+                    <span class="loader"></span>
+                </button>
+            </div>
+        </section>
+
+        <section class="output-section">
+            <div class="poem-display" id="poem-display">
+                <p class="placeholder">Your masterpiece will appear here...</p>
+            </div>
+            <div class="actions">
+                <button id="copy-btn" class="secondary-btn">Copy to Clipboard</button>
+            </div>
+        </section>
+
+        <footer>
+            <p>Trained on classic literary works</p>
+        </footer>
+    </main>
+
+    <script>
+        const seedInput = document.getElementById('seed');
+        const lengthSlider = document.getElementById('length');
+        const lengthVal = document.getElementById('length-val');
+        const generateBtn = document.getElementById('generate-btn');
+        const poemDisplay = document.getElementById('poem-display');
+        const copyBtn = document.getElementById('copy-btn');
+
+        lengthSlider.addEventListener('input', () => {
+            lengthVal.textContent = lengthSlider.value;
+        });
+
+        generateBtn.addEventListener('click', async () => {
+            const seed = seedInput.value || 'T';
+            const length = lengthSlider.value;
+
+            // UI State
+            generateBtn.classList.add('loading');
+            poemDisplay.classList.add('fading');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seed, length })
+                });
+                const data = await response.json();
+                
+                // Animate change
+                setTimeout(() => {
+                    poemDisplay.innerHTML = `<p>${data.poetry.replace(/\n/g, '<br>')}</p>`;
+                    poemDisplay.classList.remove('fading');
+                    poemDisplay.classList.add('visible');
+                }, 300);
+
+            } catch (error) {
+                poemDisplay.innerHTML = `<p class="error">Error generating poetry. Is the server running?</p>`;
+            } finally {
+                generateBtn.classList.remove('loading');
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            const text = poemDisplay.innerText;
+            navigator.clipboard.writeText(text);
+            const originalText = copyBtn.innerText;
+            copyBtn.innerText = 'Copied!';
+            setTimeout(() => copyBtn.innerText = originalText, 2000);
+        });
+    </script>
+</body>
+</html>

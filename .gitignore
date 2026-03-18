@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Project Specific
+numpy_poetry_model.pkl
+metadata.pkl
+tokenizer.pkl
+poetry_model.h5
+*.log
+
+# Workspace
+.gemini/
+.idea/
+.vscode/
