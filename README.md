@@ -1,0 +1,2 @@
+# Text Generation using LSTM
+This project implements a text generation system using a Long Short-Term Memory (LSTM) neural network. The model is trained on a sample text dataset to learn patterns and sequences, and it generates meaningful text based on a given input seed. It uses TensorFlow/Keras for model building and training, along with basic preprocessing techniques like tokenization and padding. A simple Flask interface is included to allow users to enter input and view generated text in a web browser.
